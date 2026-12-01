@@ -1639,6 +1639,13 @@ button[type="submit"]::before { content:""; width:16px; height:16px; flex:0 0 16
 .trial-banner{margin:0 0 14px}
 .npc-public-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem 1rem}
 .npc-landing .npc-public-catalog-link{display:inline-flex;align-items:center;min-height:44px;color:#482698;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.npc-landing .npc-public-catalog-link[href="/?peliculas=1"]{
+  justify-content:center;padding:.55rem .95rem;border:1px solid #e6b34d;border-radius:.75rem;
+  background:#ffda80;color:#36230c;text-align:center;text-decoration:none;line-height:1.2;
+  box-shadow:0 2px 0 #b57a23;
+}
+.npc-landing .npc-public-catalog-link[href="/?peliculas=1"]:hover{background:#ffe6a7;border-color:#a66d1c}
+.npc-landing .npc-public-catalog-link[href="/?peliculas=1"]:active{box-shadow:none}
 .npc-public-catalog{width:min(100% - 2rem,66rem);margin:2rem auto 0;padding-bottom:3rem}
 .npc-public-catalog h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;margin:0 0 .6rem}
 .npc-public-catalog .search{width:100%;max-width:none}
