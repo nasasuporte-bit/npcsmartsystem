@@ -1637,11 +1637,23 @@ button[type="submit"]::before { content:""; width:16px; height:16px; flex:0 0 16
 .trial-features{padding-left:19px;color:var(--text2);line-height:1.6}
 .trial-terms{font-size:13px;color:var(--text2);line-height:1.5}
 .trial-banner{margin:0 0 14px}
+.npc-public-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem 1rem}
+.npc-landing .npc-public-catalog-link{display:inline-flex;align-items:center;min-height:44px;color:#482698;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.npc-public-catalog{width:min(100% - 2rem,66rem);margin:2rem auto 0;padding-bottom:3rem}
+.npc-public-catalog h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;margin:0 0 .6rem}
+.npc-public-catalog .search{width:100%;max-width:none}
+.npc-public-catalog .panel{margin-top:1rem;color:var(--text)}
+.npc-public-catalog .help{color:#4c4160}
+.npc-public-signup{margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+@media(max-width:520px){.npc-public-nav{gap:.35rem .6rem}.npc-landing .npc-public-nav .npc-landing-login{padding:.4rem .75rem}.npc-landing .npc-public-catalog-link{font-size:.875rem}}
 </style></head><body><div id="app">
 <main class="npc-landing">
   <header class="npc-landing-header">
     <a class="npc-landing-brand" href="./" aria-label="NPC SMART, página inicial"><span class="npc-landing-mark" aria-hidden="true">N</span>NPC <b>SMART</b></a>
-    <a class="npc-landing-login" href="/?login=1">Entrar</a>
+    <nav class="npc-public-nav" aria-label="Menu principal">
+      <a class="npc-public-catalog-link" href="/?peliculas=1">Películas compatíveis</a>
+      <a class="npc-landing-login" href="/?login=1">Entrar</a>
+    </nav>
   </header>
   <section class="npc-landing-hero" aria-labelledby="npc-landing-title">
     <div class="npc-hero-copy">
@@ -3055,8 +3067,8 @@ for(const [a,b,sources] of protectorPairs){
 }
 const protectorKey=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 const protectorModelKey=model=>protectorKey(model.replace(/^(?:Samsung Galaxy|Moto|Redmi|iPhone|POCO|LG|Realme|OPPO|Xiaomi) +/i,''));
-function screenProtectorsView(){
- const term=protectorKey(query('screenProtectors').replace(/^\s*(?:xiaomi|motorola)\s+/i,''));
+function screenProtectorResults(value){
+ const term=protectorKey(value.replace(/^\s*(?:xiaomi|motorola)\s+/i,''));
  const models=term?[...protectorIndex.keys()].filter(model=>protectorKey(model).includes(term)).sort((a,b)=>{
   const exact=model=>[protectorKey(model),protectorModelKey(model)].includes(term);
   return Number(exact(b))-Number(exact(a))||a.localeCompare(b,'pt-BR',{numeric:true});
@@ -3068,8 +3080,32 @@ function screenProtectorsView(){
     esc(name),protectorSources.filter((_,index)=>sources&(1<<index)).map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join(' · ')
    ]))+'</section>';
  }).join('');
+ return '<p class="help" role="status">'+(term?(models.length?number(models.length)+' modelo(s) encontrado(s). Confira o encaixe e os recortes antes de aplicar.':'Nenhum modelo encontrado na base. Tente o nome ou o código do aparelho.'):'Digite o modelo do celular para ver de quais outros aparelhos você pode usar a película.')+'</p>'+results;
+}
+function screenProtectorsView(){
  return '<div class="toolbar">'+searchBox('screenProtectors','Buscar modelo. Ex.: A05, Moto G20, Redmi Note 13')+'</div>'+
-  '<p class="help" role="status">'+(term?(models.length?number(models.length)+' modelo(s) encontrado(s). Confira o encaixe e os recortes antes de aplicar.':'Nenhum modelo encontrado na base. Tente o nome ou o código do aparelho.'):'Digite o modelo do celular para ver de quais outros aparelhos você pode usar a película.')+'</p>'+results;
+  screenProtectorResults(query('screenProtectors'));
+}
+function renderPublicScreenProtectors(search){
+ const header=$('.npc-landing-header').cloneNode(true);
+ const catalogLink=$('.npc-public-catalog-link',header);
+ catalogLink.href='/';
+ catalogLink.textContent='Início';
+ document.title='Películas compatíveis por modelo | NPC SMART';
+ $('#app').innerHTML='<main class="npc-landing">'+header.outerHTML+
+  '<section class="npc-public-catalog" aria-labelledby="public-protector-title">'+
+  '<h1 id="public-protector-title">Películas compatíveis</h1>'+
+  '<p>Descubra quais películas de outros celulares servem no seu aparelho.</p>'+
+  '<label for="public-protector-search">Modelo do celular</label>'+
+  '<input id="public-protector-search" class="search" type="search" placeholder="Ex.: Galaxy A05, Moto G20, Redmi Note 13" autocomplete="off">'+
+  '<div id="public-protector-results"></div>'+
+  '<aside class="npc-public-signup"><span>Tem uma loja ou assistência técnica?</span>'+
+  '<a class="npc-landing-login" href="/?teste=1">Testar o NPC SMART grátis</a></aside></section></main>';
+ const input=$('#public-protector-search');
+ const results=$('#public-protector-results');
+ input.value=search;
+ results.innerHTML=screenProtectorResults(search);
+ input.addEventListener('input',()=>{results.innerHTML=screenProtectorResults(input.value);});
 }
 const views={
  home:homeDashboard,
@@ -3962,6 +3998,7 @@ async function bootOnline(){
    const recovery=['recovery','invite'].includes(fragment.get('type'));history.replaceState(null,'',location.pathname);
    await api('/auth/v1/user');if(recovery){renderAuth('password');return;}
   }else{
+   if(query.get('peliculas')==='1'){renderPublicScreenProtectors(query.get('modelo')||'');return;}
    if(query.get('teste')==='1'){renderAuth('register');return;}
    if(query.get('login')==='1'){renderAuth(query.get('recuperar')==='1'?'recover':'login');return;}
    try{authTokens=JSON.parse(sessionStorage.getItem(AUTH_KEY)||'null');}catch{authTokens=null;}
